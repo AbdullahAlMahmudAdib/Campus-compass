@@ -1,73 +1,57 @@
-# Welcome to your Lovable project
+# Campus Compass — JUST EduPortal
 
-## Project info
+A faculty and course portal for Jashore University of Science and Technology (JUST). Students and teachers can browse faculty members, track syllabus progress, and share course reviews.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Tech Stack
 
-## How can I edit this code?
+- **Frontend:** Vite 5, React 18, TypeScript, Tailwind CSS, shadcn/ui, React Router, TanStack Query
+- **Backend:** Supabase (PostgreSQL, Auth, Row Level Security, REST API)
+- **Hosting:** Vercel
 
-There are several ways of editing your application.
+## Local Development
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requirements: Node.js 18+ and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+git clone https://github.com/AbdullahAlMahmudAdib/Campus-compass.git
+cd Campus-compass
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The dev server runs at `http://localhost:8080`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Environment Variables
 
-**Use GitHub Codespaces**
+Create a `.env` file in the project root:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```env
+VITE_SUPABASE_PROJECT_ID="your-project-id"
+VITE_SUPABASE_URL="https://your-project-id.supabase.co"
+VITE_SUPABASE_PUBLISHABLE_KEY="your-publishable-key"
+```
 
-## What technologies are used for this project?
+### Database
 
-This project is built with:
+SQL migrations live in `supabase/migrations/`. Apply them to your Supabase project in filename order.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Scripts
 
-## How can I deploy this project?
+- `npm run dev` — start the development server
+- `npm run build` — build for production (`dist/`)
+- `npm run preview` — preview the production build
+- `npm run lint` — run ESLint
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Roles
 
-## Can I connect a custom domain to my Lovable project?
+- `@student.just.edu.bd` → student (normal)
+- `@just.edu.bd` → teacher
+- `admin@just.edu.bd` → super admin
 
-Yes, you can!
+Teachers can request an admin role, which existing admins can approve or reject from the Admin Panel.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Deployment
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The app is deployed on Vercel. `vercel.json` configures SPA rewrites so client-side routes work on reload.
+
+Live URL: https://campus-compass-ze21.vercel.app
