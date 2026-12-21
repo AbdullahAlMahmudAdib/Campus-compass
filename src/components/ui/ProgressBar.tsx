@@ -9,7 +9,8 @@ interface ProgressBarProps {
 }
 
 export const ProgressBar = ({ value, max = 100, showLabel = true, size = 'md', className }: ProgressBarProps) => {
-  const percentage = Math.min(Math.round((value / max) * 100), 100);
+  const safeValue = Number.isFinite(value) ? value : 0;
+  const percentage = Math.min(Math.max(Math.round((safeValue / max) * 100), 0), 100);
   
   const heights = {
     sm: 'h-1.5',

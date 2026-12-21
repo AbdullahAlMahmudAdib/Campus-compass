@@ -15,7 +15,7 @@ export const Footer = () => {
                 <img src={justLogo} alt="JUST Logo" className="w-full h-full object-cover" />
               </div>
               <div>
-                <h3 className="text-lg font-serif font-bold">JUST PerfPortal</h3>
+                <h3 className="text-lg font-serif font-bold">JUST EduPortal</h3>
                 <p className="text-xs text-primary-foreground/70">Faculty Performance Evaluation System</p>
               </div>
             </div>

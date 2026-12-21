@@ -84,9 +84,22 @@ export default function Profile() {
   const [department, setDepartment] = useState(profile?.department || '');
   const [designation, setDesignation] = useState(profile?.designation || '');
   const [faculty, setFaculty] = useState(profile?.faculty || getFacultyForDepartment(profile?.department) || '');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
+  const [phone, setPhone] = useState(profile?.phone || '');
+  const [address, setAddress] = useState(profile?.address || '');
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || '');
+
+  // Keep the form in sync when the profile finishes loading/changes
+  useEffect(() => {
+    if (!profile) return;
+    setFullName(profile.full_name || '');
+    setBio(profile.bio || '');
+    setDepartment(profile.department || '');
+    setDesignation(profile.designation || '');
+    setFaculty(profile.faculty || getFacultyForDepartment(profile.department) || '');
+    setPhone(profile.phone || '');
+    setAddress(profile.address || '');
+    setAvatarUrl(profile.avatar_url || '');
+  }, [profile?.id, profile?.updated_at]);
   
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -130,6 +143,8 @@ export default function Profile() {
           department: department,
           designation: designation,
           faculty: faculty,
+          phone: phone || null,
+          address: address || null,
           avatar_url: avatarUrl,
         } as any)
         .eq('id', profile.id);
@@ -173,6 +188,17 @@ export default function Profile() {
 
     setChangingPassword(true);
     try {
+      // Verify the current password before setting a new one
+      if (profile?.email) {
+        const { error: verifyError } = await supabase.auth.signInWithPassword({
+          email: profile.email,
+          password: currentPassword,
+        });
+        if (verifyError) {
+          throw new Error('Current password is incorrect.');
+        }
+      }
+
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       });

@@ -14,6 +14,8 @@ interface Profile {
   designation: string | null;
   bio: string | null;
   faculty: string | null;
+  phone?: string | null;
+  address?: string | null;
   created_at: string;
   updated_at: string;
   is_super_admin?: boolean; // true if admin was approved by admin@just.edu.bd

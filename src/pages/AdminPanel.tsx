@@ -131,14 +131,12 @@ export default function AdminPanel() {
   const [subjectDialogOpen, setSubjectDialogOpen] = useState(false);
   const [topicsDialogOpen, setTopicsDialogOpen] = useState(false);
 
-  // Redirect if not admin
-  if (profile && profile.role !== 'admin') {
-    return <Navigate to="/" replace />;
-  }
-
+  // Fetch admin data once the admin profile is available
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (profile?.role === 'admin') {
+      fetchData();
+    }
+  }, [profile?.role]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -243,7 +241,7 @@ export default function AdminPanel() {
       const isSuperAdmin = profile?.email === 'admin@just.edu.bd';
       
       // Update request status with approver info
-      await supabase
+      const { error: requestError } = await supabase
         .from('role_requests')
         .update({ 
           status: 'approved', 
@@ -253,15 +251,19 @@ export default function AdminPanel() {
         })
         .eq('id', request.id);
 
+      if (requestError) throw requestError;
+
       // Update user role - if becoming admin, mark if approved by super admin
       const updateData: any = { 
         role: request.requested_role as 'admin' | 'teacher' | 'normal' 
       };
 
-      await supabase
+      const { error: roleError } = await supabase
         .from('profiles')
         .update(updateData)
         .eq('id', request.user_id);
+
+      if (roleError) throw roleError;
 
       // Send notification
       await supabase.from('notifications').insert({
@@ -291,7 +293,7 @@ export default function AdminPanel() {
   const handleRejectRequest = async (request: RoleRequest) => {
     setProcessing(request.id);
     try {
-      await supabase
+      const { error: rejectError } = await supabase
         .from('role_requests')
         .update({ 
           status: 'rejected', 
@@ -299,6 +301,8 @@ export default function AdminPanel() {
           reviewed_at: new Date().toISOString()
         })
         .eq('id', request.id);
+
+      if (rejectError) throw rejectError;
 
       await supabase.from('notifications').insert({
         user_id: request.user_id,
@@ -515,6 +519,11 @@ export default function AdminPanel() {
     const syllabus = syllabi.find(s => s.id === syllabusId);
     return syllabus ? `${syllabus.year} - ${syllabus.semester}` : 'Unknown';
   };
+
+  // Redirect if not admin (after all hooks have run)
+  if (profile && profile.role !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="space-y-8 animate-fade-in">

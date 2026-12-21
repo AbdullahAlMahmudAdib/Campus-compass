@@ -80,10 +80,11 @@ export default function Auth() {
     setLoading(true);
     
     // First check if the user is banned before signing in
+    const normalizedEmail = loginEmail.toLowerCase().trim();
     const { data: profileData } = await supabase
       .from('profiles')
       .select('is_banned')
-      .eq('email', loginEmail.toLowerCase().trim())
+      .eq('email', normalizedEmail)
       .maybeSingle();
 
     if (profileData?.is_banned) {
@@ -134,9 +135,9 @@ export default function Auth() {
 
     setLoading(true);
     const { error } = await signUp(signupEmail, signupPassword, signupName);
-    setLoading(false);
 
     if (error) {
+      setLoading(false);
       let message = error.message;
       if (message.includes('already registered')) {
         message = 'This email is already registered. Please sign in instead.';
@@ -147,11 +148,20 @@ export default function Auth() {
         description: message,
       });
     } else {
-      toast({
-        title: 'Account Created!',
-        description: 'Welcome to JUST EduPortal.',
-      });
-      navigate('/');
+      const { data: sessionData } = await supabase.auth.getSession();
+      setLoading(false);
+      if (sessionData.session) {
+        toast({
+          title: 'Account Created!',
+          description: 'Welcome to JUST EduPortal.',
+        });
+        navigate('/');
+      } else {
+        toast({
+          title: 'Check your email',
+          description: 'We sent a confirmation link. Confirm your email, then sign in.',
+        });
+      }
     }
   };
 
@@ -433,7 +443,7 @@ export default function Auth() {
           </Card>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
-            © 2024 JUST EduPortal. All rights reserved.
+            © {new Date().getFullYear()} JUST EduPortal. All rights reserved.
           </p>
         </div>
       </div>

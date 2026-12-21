@@ -57,16 +57,11 @@ export default function MyCourses() {
   const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(new Set());
   const [updatingTopic, setUpdatingTopic] = useState<string | null>(null);
 
-  // Redirect if not teacher
-  if (profile && profile.role !== 'teacher' && profile.role !== 'admin') {
-    return <Navigate to="/" replace />;
-  }
-
   useEffect(() => {
-    if (profile?.id) {
+    if (profile?.id && (profile.role === 'teacher' || profile.role === 'admin')) {
       fetchData();
     }
-  }, [profile?.id]);
+  }, [profile?.id, profile?.role]);
 
   const fetchData = async () => {
     if (!profile?.id) return;
@@ -247,6 +242,11 @@ export default function MyCourses() {
     const completedTopics = subjects.reduce((sum, s) => sum + s.completedCount, 0);
     return totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
   };
+
+  // Redirect if not teacher (after all hooks have run)
+  if (profile && profile.role !== 'teacher' && profile.role !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
 
   if (loading) {
     return (

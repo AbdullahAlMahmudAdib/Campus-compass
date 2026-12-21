@@ -60,15 +60,16 @@ export default function Dashboard() {
       case 'super_admin':
         // Super admin sees all teachers
         return allTeachers;
-      
-      case 'faculty_admin':
+
+      case 'faculty_admin': {
         // Faculty admin sees all teachers in their faculty
         if (!accessLevel.faculty) return allTeachers;
         const facultyDepartments = getDepartmentsInFaculty(accessLevel.faculty);
-        return allTeachers.filter(teacher => 
+        return allTeachers.filter(teacher =>
           teacher.department && facultyDepartments.includes(teacher.department)
         );
-      
+      }
+
       case 'teacher':
       case 'normal':
         // Teachers and normal users see only their department

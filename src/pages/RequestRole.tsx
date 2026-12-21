@@ -24,16 +24,11 @@ export default function RequestRole() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  // Redirect if not teacher
-  if (profile && profile.role !== 'teacher') {
-    return <Navigate to="/" replace />;
-  }
-
   useEffect(() => {
-    if (profile?.id) {
+    if (profile?.id && profile.role === 'teacher') {
       fetchExistingRequest();
     }
-  }, [profile?.id]);
+  }, [profile?.id, profile?.role]);
 
   const fetchExistingRequest = async () => {
     if (!profile?.id) return;
@@ -114,6 +109,11 @@ export default function RequestRole() {
         return <Badge variant="secondary">{status}</Badge>;
     }
   };
+
+  // Redirect if not teacher (after all hooks have run)
+  if (profile && profile.role !== 'teacher') {
+    return <Navigate to="/" replace />;
+  }
 
   if (loading) {
     return (

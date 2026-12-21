@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,13 @@ export function ReviewForm({ teacherId, subjectId, subjectName, existingReview, 
   const [rating, setRating] = useState(existingReview?.rating || 0);
   const [reviewText, setReviewText] = useState(existingReview?.review_text || '');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (existingReview) {
+      setRating(existingReview.rating);
+      setReviewText(existingReview.review_text || '');
+    }
+  }, [existingReview?.id, existingReview?.rating, existingReview?.review_text]);
 
   const handleSubmit = async () => {
     if (!user) {
